@@ -1,29 +1,37 @@
-// Zips dist/ into web-ext.zip for AMO submission. Uses the system `zip` if
-// present, otherwise falls back to Node's built-in (deflate via zlib + a tiny
-// store). Simplest: shell out to `zip` on *nix / `Compress-Archive` on Windows.
+// Zips the built extensions: dist/ → twitter-enhanced.zip (AMO) and
+// dist-chrome/ → twitter-enhanced-chrome.zip (Chrome Web Store).
+// Shells out to `zip` on *nix / `Compress-Archive` on Windows.
 import { execSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import { platform } from "node:os";
 
-if (!existsSync("dist/manifest.json")) {
-  console.error("✗ dist/ not built — run `npm run build` first.");
-  process.exit(1);
-}
+const TARGETS = [
+  { dir: "dist", out: "twitter-enhanced.zip" },
+  { dir: "dist-chrome", out: "twitter-enhanced-chrome.zip" },
+];
 
-const out = "twitter-enhanced.zip";
-rmSync(out, { force: true });
-
-try {
+function zipDir({ dir, out }) {
+  rmSync(out, { force: true });
   if (platform() === "win32") {
     execSync(
-      `powershell -NoProfile -Command "Compress-Archive -Path dist/* -DestinationPath ${out} -Force"`,
+      `powershell -NoProfile -Command "Compress-Archive -Path ${dir}/* -DestinationPath ${out} -Force"`,
       { stdio: "inherit" }
     );
   } else {
-    execSync(`cd dist && zip -r -FS ../${out} . && cd ..`, { stdio: "inherit", shell: "/bin/bash" });
+    execSync(`cd ${dir} && zip -r -FS ../${out} . && cd ..`, { stdio: "inherit", shell: "/bin/bash" });
   }
   console.log(`✓ packaged → ${out}`);
-} catch (e) {
-  console.error("✗ zip failed:", e.message);
-  process.exit(1);
+}
+
+for (const target of TARGETS) {
+  if (!existsSync(`${target.dir}/manifest.json`)) {
+    console.error(`✗ ${target.dir}/ not built — run \`npm run build\` first.`);
+    process.exit(1);
+  }
+  try {
+    zipDir(target);
+  } catch (e) {
+    console.error(`✗ zip of ${target.dir}/ failed:`, e.message);
+    process.exit(1);
+  }
 }

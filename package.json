@@ -10,7 +10,7 @@
     "build:ui": "next build",
     "build:scripts": "node esbuild.mjs",
     "build": "npm run build:ui && npm run build:scripts && node scripts/assemble.mjs",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('out',{recursive:true,force:true})\"",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('dist-chrome',{recursive:true,force:true});require('fs').rmSync('out',{recursive:true,force:true})\"",
     "lint": "next lint",
     "package": "npm run build && node scripts/zip.mjs"
   },

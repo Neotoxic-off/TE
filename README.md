@@ -51,10 +51,13 @@ npm run build      # builds UI (out/) + scripts (dist/) and assembles dist/
 Load in Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary
 Add-on** → pick `dist/manifest.json`.
 
+Load in Chrome: `chrome://extensions` → enable **Developer mode** → **Load
+unpacked** → pick `dist-chrome/`.
+
 Package for AMO:
 
 ```bash
-npm run package    # → twitter-enhanced.zip
+npm run package    # → twitter-enhanced.zip (Firefox) + twitter-enhanced-chrome.zip
 ```
 
 Dev the UI in a normal browser (uses a `localStorage` fallback for settings):
